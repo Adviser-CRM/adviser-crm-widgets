@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KiwiSaver Fund Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://live.zwidgets.com/js-sdk/1.2/ZohoEmbededAppSDK.min.js"></script>
+<style>
+:root{--navy:#003063;--blue:#00ABE6;--red:#EF413D;--green:#1a9e5c;--ink:#1f2a3c;--ink2:#2c3a4f;--muted:#6b7a90;--faint:#9aa6b6;--line:#e3e8ef;--bg:#f4f7fb;--card:#fff;--index:#9aa6b6;--blue-xlt:#ebf7fd}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,Arial,sans-serif;font-size:13px}
+h1,h2,h3,.mont{font-family:Montserrat,Arial,sans-serif}
+button,select,input{font-family:inherit;font-size:13px}
+.wrap{padding:14px 18px 40px}
+.hidden{display:none!important}
+
+/* header */
+.hdr{background:var(--navy);color:#fff;border-radius:12px;padding:20px 26px 18px;position:relative;overflow:hidden}
+.hdr:after{content:'';position:absolute;right:0;top:0;bottom:0;width:10px;background:var(--blue)}
+.hdr:before{content:'';position:absolute;right:10px;top:0;bottom:0;width:4px;background:var(--red)}
+.eyebrow{font-family:Montserrat,Arial,sans-serif;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#7fd6f3}
+.hdr h1{margin:6px 0 4px;font-size:22px}
+.hdr .sub{color:#c9d8ea;font-size:12px}
+.stats{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap;padding-right:18px}
+.stat .v{font-family:Montserrat,Arial,sans-serif;font-size:20px;font-weight:700}
+.stat .l{font-size:11px;color:#a9c3de}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.f input,.f select{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;color:var(--ink);min-width:110px}
+.f input[type=search]{min-width:230px}
+.f .pair{display:flex;gap:4px;align-items:center}.f .pair select{min-width:58px}
+.reset{border:0;background:none;color:var(--blue);font-weight:600;cursor:pointer;padding:8px 4px}
+.count{margin-left:auto;color:var(--muted);font-size:12px;align-self:center}
+
+/* table */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;background:#fafbfd}
+th:first-child,td:first-child,th[data-k=name],td.nm{text-align:left}
+th.sorted{color:var(--navy)}
+th .arr{font-size:9px;margin-left:3px}
+td{padding:10px 12px;border-bottom:1px solid #eef1f5;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--blue-xlt)}
+.fn{font-weight:600;color:var(--navy);white-space:normal}
+.fs{font-size:11.5px;color:var(--muted);white-space:normal}
+.rk{display:inline-block;min-width:22px;height:22px;border-radius:5px;background:var(--blue);color:#fff;font-weight:700;font-size:11px;line-height:22px;text-align:center}
+.rk.r1,.rk.r2{background:#5cc6ea}.rk.r3{background:#22b2e4}.rk.r5{background:#0a8fc4}.rk.r6{background:#0a6aa0}.rk.r7{background:var(--navy)}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.dim{color:var(--faint)}
+.pill{font-size:10.5px;padding:2px 8px;border-radius:20px;font-weight:600;display:inline-block}
+.pill.open{background:#e3f5ec;color:var(--green)}.pill.closed{background:#fff3e0;color:#b45309}.pill.gone{background:#fdeceb;color:var(--red)}
+.more{display:block;margin:14px auto;border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 18px;cursor:pointer;color:var(--navy);font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.foot{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+
+/* acknowledgement */
+.ack{max-width:640px;margin:30px auto;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ack .top{background:var(--navy);color:#fff;padding:18px 24px;position:relative}
+.ack .top:after{content:'';position:absolute;right:0;top:0;bottom:0;width:8px;background:var(--blue)}
+.ack .top h2{margin:4px 0 0;font-size:18px}
+.ack .body{padding:20px 24px;line-height:1.6;color:var(--ink2)}
+.ack ul{padding-left:20px;margin:8px 0 16px}
+.ack .chk{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--bg);border-radius:8px;cursor:pointer}
+.ack .chk input{margin-top:3px;width:16px;height:16px}
+.ack .act{padding:0 24px 22px;display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 16px;cursor:pointer;font-weight:600;color:var(--navy);text-decoration:none;display:inline-block}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ver{font-size:11px;color:var(--faint);margin-right:auto}
+
+/* loading / error */
+.state{padding:60px 20px;text-align:center;color:var(--muted)}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 0.8s linear infinite;margin:0 auto 12px}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{max-width:640px;margin:30px auto;background:#fff;border:1px solid #f5c2c0;border-radius:10px;padding:18px 20px;color:var(--ink2);white-space:pre-wrap}
+
+/* detail drawer */
+.shade{position:fixed;inset:0;background:rgba(0,30,60,.35);z-index:10}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,96vw);background:var(--bg);z-index:11;overflow-y:auto;box-shadow:-8px 0 30px rgba(0,30,60,.18)}
+.dh{background:var(--navy);color:#fff;padding:18px 24px;position:sticky;top:0;z-index:2}
+.dh:after{content:'';position:absolute;right:0;top:0;bottom:0;width:8px;background:var(--blue)}
+.dh h2{margin:4px 0 2px;font-size:19px;padding-right:40px}
+.dh .sub{color:#c9d8ea;font-size:12px}
+.x{position:absolute;right:22px;top:16px;background:none;border:0;color:#fff;font-size:24px;cursor:pointer;line-height:1}
+.db{padding:16px 20px 30px;display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}.kpi:last-child{border:0}
+.kpi .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.kpi .v{font-family:Montserrat,Arial,sans-serif;font-size:22px;font-weight:700;color:var(--navy);margin:5px 0 2px}
+.kpi .s{font-size:11.5px;color:var(--muted)}
+.scale{display:flex;gap:3px;margin:8px 0 4px}.scale span{flex:1;height:22px;border-radius:3px;background:#edf1f5;font-size:10.5px;display:grid;place-items:center;color:var(--faint);font-weight:600}
+.scale span.on{background:var(--blue);color:#fff}
+.sec{padding:14px 16px}
+.sec h3{font-size:13px;color:var(--navy);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.leg{margin-left:auto;font-size:11px;font-weight:400;color:var(--muted);display:flex;gap:12px;font-family:Poppins,Arial,sans-serif}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.mixr{display:grid;grid-template-columns:150px 1fr 108px;align-items:center;gap:10px;padding:5px 0}
+.bar{height:9px;background:#edf1f5;border-radius:5px;position:relative}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--blue)}
+.bar u{position:absolute;top:-3px;width:2px;height:15px;background:var(--navy)}
+.mixr .n{text-align:right;font-size:12px}.mixr .n em{color:var(--faint);font-style:normal}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:12px}
+.row:last-child{border:0}
+.t10{display:grid;grid-template-columns:20px 1fr 56px;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:12px}
+.t10 span:first-child{color:var(--faint)}.t10 span:last-child{text-align:right;font-weight:600}
+.desc{font-size:12.5px;line-height:1.6;color:var(--ink2);white-space:pre-line}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.two{grid-template-columns:1fr}.f input[type=search]{min-width:160px}}
+
+/* compare: selection */
+th.ck,td.ck{width:34px;padding-left:14px;padding-right:0;text-align:left;cursor:default}
+td.ck input,th.ck input{width:16px;height:16px;cursor:pointer;accent-color:var(--blue);vertical-align:middle}
+td.ck input:disabled{cursor:not-allowed;opacity:.35;pointer-events:none}
+tbody tr.sel td{background:#f1f9fe}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9;background:var(--navy);color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,30,60,.3);padding:10px 12px 10px 18px;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);flex-wrap:wrap}
+.cbar .lbl{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:12.5px;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.12);border-radius:20px;padding:4px 6px 4px 10px;font-size:11.5px;display:flex;align-items:center;gap:6px;max-width:240px}
+.chip i{font-style:normal;width:9px;height:9px;border-radius:50%;flex:none}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{background:none;border:0;color:#c9d8ea;cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.cbar .btn{padding:7px 14px}
+.cbar .lnk{background:none;border:0;color:#c9d8ea;cursor:pointer;font-weight:600;padding:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:12;background:#1f2a3c;color:#fff;padding:9px 16px;border-radius:8px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.wrap.has-cbar{padding-bottom:110px}
+.dh .addc{position:absolute;right:58px;top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:12px}
+.dh .addc.on{background:var(--blue);border-color:var(--blue)}
+.dh .addc~h2,.dh .addc~.eyebrow{padding-right:150px}
+.dh .addc:disabled{opacity:.5;cursor:not-allowed}
+
+/* compare: view */
+.drawer.wide{width:min(1180px,98vw)}
+.cmp{padding:16px 20px 30px}
+.cmp .card{margin-bottom:14px;overflow-x:auto}
+.cg{display:grid;min-width:640px}
+.cg>div{padding:8px 14px;border-bottom:1px solid #f0f2f5;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cg .lab{color:var(--muted);font-size:12px}
+.cg .sh{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-family:Montserrat,Arial,sans-serif;font-weight:700;color:var(--navy);font-size:13px;padding:14px 14px 8px;border-bottom:1px solid var(--line);background:#fafbfd}
+.cg .sub2{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.cg .fh{border-top:4px solid var(--c);padding-top:12px;padding-bottom:12px}
+.cg .fh .nm{font-family:Montserrat,Arial,sans-serif;font-weight:700;color:var(--navy);font-size:14px;line-height:1.3}
+.cg .fh .meta{color:var(--muted);font-size:11.5px;margin-top:3px;line-height:1.45}
+.cg .fh .rm{background:none;border:0;color:var(--blue);cursor:pointer;font-size:11.5px;font-weight:600;padding:6px 0 0}
+.mini{display:flex;gap:2px}.mini span{width:15px;height:15px;border-radius:3px;background:#edf1f5;font-size:9px;display:grid;place-items:center;color:var(--faint);font-weight:600}
+.mini span.on{background:var(--blue);color:#fff}
+.mb{display:flex;align-items:center;gap:8px}.mb .bar{flex:1;max-width:120px}
+.mb .bar b{background:var(--c)}
+.cmp .t10c{display:grid;grid-template-columns:18px 1fr 44px;gap:4px;padding:3px 0;font-size:11.5px}
+.cmp .t10c span:first-child{color:var(--faint)}.cmp .t10c span:last-child{text-align:right;font-weight:600}
+.cmp .t10c.common span:nth-child(2):after{content:' ●';color:var(--blue);font-size:9px}
+.note{background:#fff8e6;border:1px solid #f3dfa8;border-radius:8px;padding:9px 14px;font-size:12px;color:#7a5a0a;margin-bottom:14px}
+.balbox{display:block;line-height:2;font-weight:400;font-family:Poppins,Arial,sans-serif;font-size:12px;color:var(--muted)}
+.balbox input{width:110px;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px}
+.cmp-actions{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}
+@media print{
+  body{background:#fff}
+  .wrap,.shade,.cbar,.toast,.x,.cmp-actions,.rm,.addc{display:none!important}
+  .drawer{position:static;width:100%!important;box-shadow:none;overflow:visible;background:#fff}
+  .dh{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cmp .card{overflow:visible;break-inside:avoid}
+  .cg{min-width:0}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loading" class="state"><div class="spin"></div>Loading KiwiSaver fund data…</div>
+  <div id="error" class="err hidden"></div>
+
+  <!-- Acknowledgement gate -->
+  <div id="ack" class="ack hidden">
+    <div class="top"><div class="eyebrow">Adviser CRM · KiwiSaver Fund Explorer</div><h2>Fund information only — not investment advice</h2></div>
+    <div class="body">
+      <p>The fund information shown in Adviser CRM comes from the Disclose Register and reflects what fund managers have disclosed as at the date shown. Adviser CRM does not provide financial advice and does not recommend any fund.</p>
+      <p style="margin-bottom:4px">I understand that:</p>
+      <ul>
+        <li>this information is provided to support my own research,</li>
+        <li>I am responsible for any advice I give my clients and for assessing whether a fund is suitable for them,</li>
+        <li>figures may be out of date or contain errors, and past performance is not a reliable guide to future returns.</li>
+      </ul>
+      <label class="chk"><input type="checkbox" id="ackChk"><span>I have read and agree to the above</span></label>
+    </div>
+    <div class="act"><span class="ver" id="ackVer"></span><button class="btn pri" id="ackBtn" disabled>I agree</button></div>
+  </div>
+
+  <!-- Explorer -->
+  <div id="app" class="hidden">
+    <div class="hdr">
+      <div class="eyebrow">Adviser CRM · Fund research</div>
+      <h1>KiwiSaver Fund Explorer</h1>
+      <div class="sub" id="asAt"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="filters">
+      <div class="f"><label for="q">Search</label><input type="search" id="q" placeholder="Fund, scheme or manager"></div>
+      <div class="f"><label>Risk indicator</label><div class="pair"><select id="rMin"></select><span class="dim">to</span><select id="rMax"></select></div></div>
+      <div class="f"><label for="cls">Fund type</label><select id="cls"></select></div>
+      <div class="f"><label for="mgr">Manager</label><select id="mgr" style="max-width:220px"></select></div>
+      <div class="f"><label for="fee">Total annual fee</label><select id="fee">
+        <option value="">Any</option><option value="0.3">Up to 0.30%</option><option value="0.5">Up to 0.50%</option><option value="0.75">Up to 0.75%</option><option value="1">Up to 1.00%</option><option value="1.5">Up to 1.50%</option></select></div>
+      <div class="f"><label for="rp">Return (net, % a year)</label><div class="pair">
+        <select id="rp"><option value="r1">1-year</option><option value="r5">5-year average</option><option value="rs">Since start</option></select>
+        <input type="number" id="rLo" placeholder="Min" step="0.5" style="min-width:0;width:70px"><span class="dim">to</span><input type="number" id="rHi" placeholder="Max" step="0.5" style="min-width:0;width:70px"></div></div>
+      <div class="f"><label for="st">Status</label><select id="st" style="max-width:170px">
+        <option value="open">Open</option><option value="available">Open + closed to new</option><option value="">All, including closed</option></select></div>
+      <button class="reset" id="reset">Reset</button>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+      <div id="empty" class="empty hidden">No funds match these filters.</div>
+    </div>
+    <button class="more hidden" id="more">Show more</button>
+    <div class="foot">Source: Disclose Register (Companies Office). Figures are as disclosed by each fund manager as at the reporting date shown and may not reflect the latest position. Returns are after fees and tax unless stated. Past performance is not a reliable guide to future returns. Adviser CRM does not provide financial advice.</div>
+  </div>
+</div>
+
+<div id="shade" class="shade hidden"></div>
+<div id="drawer" class="drawer hidden"></div>
+<div id="cbar" class="cbar hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ===================================================================
+   ADVISER CRM – KIWISAVER FUND EXPLORER WIDGET
+   Data comes from the Deluge function below, which calls the
+   adviser-crm-investments Catalyst project. Actions:
+     ackStatus  -> { accepted, version }
+     ackAccept  -> { accepted, version }
+     listFunds  -> { asAt, schemes:{offerNumber:{name,manager,status}}, cols:[...], funds:[[...]] }
+     getFund    -> { fundDescription, ..., mix:[[type,target,actual]], top:[[rank,name,pct,type,country]], annual:[[date,fund,index]] }
+     compareFunds (fundNumber = "FND1,FND2[,FND3]") -> { funds:[{ fundNumber, ...getFund fields }] }
+       (falls back to one getFund per fund if the Catalyst function doesn't have compareFunds yet)
+   Opened outside Adviser CRM it runs in preview mode using demo-data.js.
+   =================================================================== */
+const CONFIG = {
+  DATA_FN: ["nzadvisercrm__kiwisaverfunddataapi", "nzadvisercrm__kiwisaverfunddata", "nzadvisercrm__kiwiSaverFundData", "nzadvisercrm.kiwiSaverFundData", "kiwisaverfunddata", "kiwiSaverFundData"],
+  ACK_VERSION: "1.0",
+  PAGE: 50
+};
+
+const CLASS = {multiAssetClass:"Multi-asset",lifeCycleOption:"Lifecycle",internationalEquities:"International shares",australasianEquities:"Australasian shares",cashAndCashEquivalents:"Cash",newZealandFixedInterest:"NZ fixed interest",internationalFixedInterest:"International fixed interest",property:"Property",listedProperty:"Listed property",unlistedProperty:"Unlisted property",commodities:"Commodities",other:"Other",unknown:"Unknown"};
+const STATUS = {open:["Open","open"],closedToNewInvestors:["Closed to new investors","closed"],closedToInvestment:["Closed to investment","closed"],disestablished:["Disestablished","gone"],registered:["Registered","closed"]};
+const ACRO = new Set(["NZ","AMP","ANZ","ASB","BNZ","SBS","MAS","BCF","JMI","AE","PIE","BT","ESG","S&P","US","UK","NZX","ASX","MSCI","FTSE","KTM","AI","ETF","AUD","USD","NZD","EM","IMI","UCITS","NZD","II","III","CPI","LP","NZDF","SRI","REIT"]);
+const BRAND = {SUPERLIFE:"SuperLife",INVESTNOW:"InvestNow",SUPEREASY:"SuperEasy",GOALSGETTER:"GoalsGetter",QUAYSTREET:"QuayStreet",ISHARES:"iShares",SMARTSHARES:"Smartshares",KIWIWRAP:"KiwiWrap",BOOSTER:"Booster",KIWISAVER:"KiwiSaver"};
+
+let MODE = "zoho", DATA = null, FUNDS = [], VIEW = [], SHOWN = CONFIG.PAGE;
+let SORT = { key: "fundSize", dir: -1 };
+const MAX_CMP = 3;
+const CMP_COLOURS = ["#003063", "#00ABE6", "#E8A33D"];   // neutral series colours, never "good/bad"
+let SELECTED = [], CMP_OPEN = false, CMP_BAL = 50000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- formatting ---------- */
+function tc(s) {
+  if (!s) return "";
+  return String(s).toLowerCase().replace(/[a-z0-9&'.()]+/g, w => {
+    const u = w.toUpperCase();
+    if (ACRO.has(u.replace(/[().]/g, ""))) return u;
+    if (BRAND[u]) return BRAND[u];
+    if (u === "(N.Z.)") return "(N.Z.)";
+    if (["of","and","the","for","in","to"].includes(w)) return w;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).replace(/^(of|and|the|for|in|to)\b/, w => w.charAt(0).toUpperCase() + w.slice(1));
+}
+const pct = (v, d = 2) => v == null || v === "" ? '<span class="dim">—</span>' : Number(v).toFixed(d) + "%";
+const pctC = v => v == null || v === "" ? '<span class="dim">—</span>' : '<span class="' + (v < 0 ? "neg" : "") + '">' + Number(v).toFixed(2) + "%</span>";
+function money(v) {
+  if (v == null || v === "") return '<span class="dim">—</span>';
+  v = Number(v);
+  if (v >= 1e9) return "$" + (v / 1e9).toFixed(2) + "b";
+  if (v >= 1e6) return "$" + (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + "m";
+  if (v >= 1e3) return "$" + Math.round(v / 1e3) + "k";
+  return "$" + Math.round(v);
+}
+const num = v => v == null || v === "" ? '<span class="dim">—</span>' : Number(v).toLocaleString("en-NZ");
+const ddmm = s => !s ? "—" : (/^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : s);
+const rk = r => r ? '<span class="rk r' + r + '">' + r + "</span>" : '<span class="dim">—</span>';
+const statusPill = s => { const v = STATUS[s] || [s || "—", "closed"]; return '<span class="pill ' + v[1] + '">' + esc(v[0]) + "</span>"; };
+function diff(a, b) {
+  if (a == null || b == null) return "";
+  const d = a - b; return ' <span class="' + (d >= 0 ? "pos" : "neg") + '" style="font-size:11px">' + (d >= 0 ? "▲" : "▼") + " " + Math.abs(d).toFixed(2) + "</span>";
+}
+function median(a) { a = a.filter(x => x != null).sort((x, y) => x - y); if (!a.length) return null; const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+
+/* ---------- data access ---------- */
+async function callFn(names, args) {
+  const tried = [];
+  for (const name of names) {
+    try {
+      const r = await ZOHO.CRM.FUNCTIONS.execute(name, { arguments: JSON.stringify(args) });
+      const ok = r && (r.code === "success" || (r.details && r.details.output !== undefined));
+      if (ok) { names.splice(0, names.length, name); return r; }
+      tried.push(name + " → " + JSON.stringify(r).slice(0, 300));
+    } catch (e) {
+      let msg; try { msg = typeof e === "string" ? e : JSON.stringify(e); } catch (x) { msg = String(e); }
+      tried.push(name + " → " + String(msg).slice(0, 300));
+    }
+  }
+  console.log("Fund Explorer – function attempts:\n" + tried.join("\n"));
+  throw new Error("Couldn't reach the KiwiSaver fund data function.\n\n" + tried.join("\n\n"));
+}
+/* Deluge can hand back JSON with raw line breaks/tabs inside text values (e.g. fund descriptions).
+   Try a normal parse first; if that fails, escape the control characters and parse again. */
+function parseLoose(s) {
+  try { return JSON.parse(s); }
+  catch (e) {
+    const fixed = String(s).replace(/[\u0000-\u001F]/g, c => ({ "\n": "\\n", "\r": "\\r", "\t": "\\t" })[c] || " ");
+    return JSON.parse(fixed);
+  }
+}
+let demoAck = false;
+const CTX = { orgId: "", userId: "", userName: "" };
+async function loadContext() {
+  try { const u = await ZOHO.CRM.CONFIG.getCurrentUser(); const x = u && u.users && u.users[0]; if (x) { CTX.userId = String(x.id || ""); CTX.userName = x.full_name || ""; } } catch (e) {}
+  try { const o = await ZOHO.CRM.CONFIG.getOrgInfo(); const y = o && o.org && o.org[0]; if (y) CTX.orgId = String(y.id || y.zgid || ""); } catch (e) {}
+}
+async function api(action, params) {
+  if (MODE === "demo") {
+    const D = window.KS_DEMO;
+    if (action === "ackStatus") return { accepted: demoAck, version: CONFIG.ACK_VERSION };
+    if (action === "ackAccept") { demoAck = true; return { accepted: true, version: CONFIG.ACK_VERSION }; }
+    if (action === "listFunds") return { asAt: D.asAt, schemes: D.schemes, cols: D.cols, funds: D.funds };
+    if (action === "getFund") return D.details[params.fundNumber] || {};
+    if (action === "compareFunds") return { funds: String(params.fundNumber).split(",").map(n => Object.assign({ fundNumber: n }, D.details[n] || {})) };
+  }
+  const r = await callFn(CONFIG.DATA_FN, { action: action, fundNumber: (params && params.fundNumber) || "", orgId: CTX.orgId, userId: CTX.userId, userName: CTX.userName });
+  let out = r && r.details && r.details.output;
+  if (out == null) throw new Error((r && r.message) || "No data returned from the KiwiSaver fund data function.");
+  if (typeof out === "string") out = parseLoose(out);
+  if (out.error) throw new Error(out.error);
+  return out;
+}
+
+/* ---------- screens ---------- */
+function show(id) { ["loading", "error", "ack", "app"].forEach(x => $(x).classList.toggle("hidden", x !== id)); resize(); }
+function showError(msg) { $("error").textContent = msg; show("error"); }
+function resize() { try { if (window.ZOHO && ZOHO.CRM && ZOHO.CRM.UI && MODE === "zoho") ZOHO.CRM.UI.Resize({ height: String(Math.max(700, document.body.scrollHeight + 20)), width: "100%" }); } catch (e) {} }
+
+async function start() {
+  try {
+    if (MODE === "zoho") await loadContext();
+    const a = await api("ackStatus");
+    if (a && a.accepted) return loadFunds();
+    $("ackVer").textContent = "Wording version " + ((a && a.version) || CONFIG.ACK_VERSION);
+    show("ack");
+  } catch (e) { console.error(e); showError(e.message || String(e)); }
+}
+$("ackChk").addEventListener("change", e => { $("ackBtn").disabled = !e.target.checked; });
+$("ackBtn").addEventListener("click", async () => {
+  $("ackBtn").disabled = true; $("ackBtn").textContent = "Saving…";
+  try { await api("ackAccept"); loadFunds(); }
+  catch (e) { showError(e.message || String(e)); }
+});
+
+async function loadFunds() {
+  show("loading");
+  try {
+    DATA = await api("listFunds");
+    const C = DATA.cols, ix = k => C.indexOf(k);
+    FUNDS = DATA.funds.map(r => {
+      const s = DATA.schemes[r[ix("offerNumber")]] || {};
+      return {
+        num: r[ix("fundNumber")], name: tc(r[ix("fundName")]), offer: r[ix("offerNumber")],
+        scheme: tc(s.name || ""), manager: tc(s.manager || ""), status: r[ix("fundStatus")], cls: r[ix("fundClassification")],
+        risk: r[ix("riskIndicator")] == null ? null : Number(r[ix("riskIndicator")]), fee: r[ix("totalAnnualFundCharge")],
+        r1: r[ix("pastYearReturnNet")], i1: r[ix("marketIndexPastYearReturn")], r5: r[ix("averageFiveYearReturnNet")], i5: r[ix("marketIndexFiveYearReturn")],
+        rs: r[ix("returnSinceFundStartedNet")], fundSize: r[ix("totalFundValueAmount")], inv: r[ix("numberOfInvestors")],
+        asAt: r[ix("reportingPeriodEndDate")], growth: r[ix("growthAssetsPct")], started: r[ix("fundStartDate")]
+      };
+    });
+    FUNDS.forEach(f => f.search = (f.name + " " + f.scheme + " " + f.manager + " " + f.num).toLowerCase());
+    buildFilters();
+    $("asAt").textContent = "Source: Disclose Register · Data loaded " + (DATA.asAt || "") + " · Most fund figures as at " + ddmm(commonAsAt());
+    apply();
+    show("app");
+  } catch (e) { console.error(e); showError(e.message || String(e)); }
+}
+function commonAsAt() { const c = {}; FUNDS.forEach(f => { if (f.status === "open" && f.asAt) c[f.asAt] = (c[f.asAt] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; }
+
+/* ---------- filters ---------- */
+function opt(v, t, sel) { return '<option value="' + esc(v) + '"' + (sel ? " selected" : "") + ">" + esc(t) + "</option>"; }
+function buildFilters() {
+  let h1 = "", h2 = "";
+  for (let i = 1; i <= 7; i++) { h1 += opt(i, i, i === 1); h2 += opt(i, i, i === 7); }
+  $("rMin").innerHTML = h1; $("rMax").innerHTML = h2;
+  const cls = [...new Set(FUNDS.map(f => f.cls).filter(Boolean))].sort((a, b) => (CLASS[a] || a).localeCompare(CLASS[b] || b));
+  $("cls").innerHTML = opt("", "All types") + cls.map(c => opt(c, CLASS[c] || c)).join("");
+  const mgr = [...new Set(FUNDS.map(f => f.manager).filter(Boolean))].sort();
+  $("mgr").innerHTML = opt("", "All managers") + mgr.map(m => opt(m, m)).join("");
+  ["q", "rMin", "rMax", "cls", "mgr", "fee", "st", "rp", "rLo", "rHi"].forEach(id => $(id).addEventListener(["q", "rLo", "rHi"].includes(id) ? "input" : "change", () => { SHOWN = CONFIG.PAGE; apply(); }));
+  $("reset").onclick = () => { $("q").value = ""; $("rMin").value = 1; $("rMax").value = 7; $("cls").value = ""; $("mgr").value = ""; $("fee").value = ""; $("st").value = "open"; SORT = { key: "fundSize", dir: -1 }; $("rp").value = "r1"; $("rLo").value = ""; $("rHi").value = ""; SHOWN = CONFIG.PAGE; apply(); };
+  $("more").onclick = () => { SHOWN += CONFIG.PAGE; render(); };
+}
+function apply() {
+  const rp = $("rp").value, rLo = $("rLo").value === "" ? null : +$("rLo").value, rHi = $("rHi").value === "" ? null : +$("rHi").value;
+  const q = $("q").value.trim().toLowerCase(), lo = +$("rMin").value, hi = +$("rMax").value, cls = $("cls").value, mgr = $("mgr").value, fee = $("fee").value, st = $("st").value;
+  VIEW = FUNDS.filter(f =>
+    (!q || q.split(/\s+/).every(w => f.search.includes(w))) &&
+    (f.risk == null ? (lo === 1 && hi === 7) : (f.risk >= Math.min(lo, hi) && f.risk <= Math.max(lo, hi))) &&
+    (!cls || f.cls === cls) && (!mgr || f.manager === mgr) &&
+    (!fee || (f.fee != null && f.fee <= +fee)) &&
+    (rLo == null || (f[rp] != null && f[rp] >= rLo)) && (rHi == null || (f[rp] != null && f[rp] <= rHi)) &&
+    (!st || (st === "open" ? f.status === "open" : ["open", "closedToNewInvestors"].includes(f.status))));
+  if ((rLo != null || rHi != null) && !SORT.user) SORT = { key: rp, dir: -1 };
+  sortView(); render();
+}
+const COLS = [
+  ["ck", "", "sel"], ["name", "Fund", "text"], ["risk", "Risk", "num"], ["cls", "Type", "text"], ["fee", "Annual fee", "num"],
+  ["r1", "1-yr return", "num"], ["r5", "5-yr avg", "num"], ["rs", "Since start", "num"], ["growth", "Growth assets", "num"],
+  ["fundSize", "Fund size", "num"], ["inv", "Investors", "num"], ["asAt", "As at", "text"]
+];
+function sortView() {
+  const k = SORT.key, d = SORT.dir;
+  VIEW.sort((a, b) => {
+    let x = a[k], y = b[k];
+    if (k === "cls") { x = CLASS[x] || x; y = CLASS[y] || y; }
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * d;
+  });
+}
+function render() {
+  $("thead").innerHTML = COLS.map(c => c[2] === "sel"
+    ? '<th class="ck" title="Tick up to ' + MAX_CMP + ' funds to compare"></th>'
+    : '<th data-k="' + c[0] + '" class="' + (SORT.key === c[0] ? "sorted" : "") + '">' + c[1] + (SORT.key === c[0] ? '<span class="arr">' + (SORT.dir > 0 ? "▲" : "▼") + "</span>" : "") + "</th>").join("");
+  document.querySelectorAll("#thead th[data-k]").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; SORT = SORT.key === k ? { key: k, dir: -SORT.dir, user: true } : { key: k, dir: (k === "name" || k === "fee" || k === "cls") ? 1 : -1, user: true }; sortView(); render();
+  });
+  const rows = VIEW.slice(0, SHOWN);
+  const full = SELECTED.length >= MAX_CMP;
+  $("tbody").innerHTML = rows.map(f => {
+    const on = SELECTED.includes(f.num);
+    return '<tr data-n="' + esc(f.num) + '"' + (on ? ' class="sel"' : "") + '><td class="ck"><input type="checkbox" aria-label="Compare ' + esc(f.name) + '"' + (on ? " checked" : "") + (full && !on ? ' disabled title="You can compare up to ' + MAX_CMP + ' funds"' : ' title="Add to compare"') + "></td>" +
+    '<td class="nm"><div class="fn">' + esc(f.name) + (f.status !== "open" ? " " + statusPill(f.status) : "") + '</div><div class="fs">' + esc(f.scheme) + "</div></td>" +
+    "<td>" + rk(f.risk) + "</td><td>" + esc(CLASS[f.cls] || f.cls || "—") + "</td><td>" + pct(f.fee) + "</td>" +
+    "<td>" + pctC(f.r1) + "</td><td>" + pctC(f.r5) + "</td><td>" + pctC(f.rs) + "</td><td>" + (f.growth == null ? '<span class="dim">—</span>' : Math.round(f.growth) + "%") + "</td>" +
+    "<td>" + money(f.fundSize) + "</td><td>" + num(f.inv) + "</td><td>" + ddmm(f.asAt) + "</td></tr>";
+  }).join("");
+  document.querySelectorAll("#tbody tr").forEach(tr => {
+    tr.onclick = () => openFund(tr.dataset.n);
+    const cell = tr.querySelector("td.ck"), box = cell.querySelector("input");
+    cell.onclick = e => { e.stopPropagation(); if (e.target !== box && !box.disabled) { box.checked = !box.checked; toggleCompare(tr.dataset.n, box.checked); } else if (e.target !== box && box.disabled) toast("You can compare up to " + MAX_CMP + " funds. Remove one first."); };
+    box.onchange = () => toggleCompare(tr.dataset.n, box.checked);
+  });
+  $("empty").classList.toggle("hidden", VIEW.length > 0);
+  $("more").classList.toggle("hidden", VIEW.length <= SHOWN);
+  $("more").textContent = "Show more (" + (VIEW.length - SHOWN) + " remaining)";
+  $("count").textContent = VIEW.length + " of " + FUNDS.length + " funds";
+  const open = VIEW;
+  $("stats").innerHTML = [
+    [VIEW.length, "Funds shown"],
+    [new Set(VIEW.map(f => f.offer)).size, "Schemes"],
+    [median(open.map(f => f.fee)) == null ? "—" : median(open.map(f => f.fee)).toFixed(2) + "%", "Median annual fee"],
+    (() => { const k = $("rp").value, m = median(open.map(f => f[k])); return [m == null ? "—" : m.toFixed(2) + "%", "Median " + ({ r1: "1-yr return", r5: "5-yr avg return", rs: "return since start" })[k]]; })()
+  ].map(s => '<div class="stat"><div class="v">' + s[0] + '</div><div class="l">' + s[1] + "</div></div>").join("");
+  resize();
+}
+
+/* ---------- fund detail drawer ---------- */
+function closeFund() { $("drawer").classList.add("hidden"); $("drawer").classList.remove("wide"); $("shade").classList.add("hidden"); CMP_OPEN = false; updateBar(); }
+$("shade").onclick = closeFund;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFund(); });
+async function openFund(n) {
+  const f = FUNDS.find(x => x.num === n); if (!f) return;
+  CMP_OPEN = false; updateBar();
+  $("drawer").classList.remove("wide");
+  $("shade").classList.remove("hidden"); $("drawer").classList.remove("hidden"); $("drawer").scrollTop = 0; updateBar();
+  $("drawer").innerHTML = head(f) + '<div class="state"><div class="spin"></div>Loading fund details…</div>';
+  wireHead(f);
+  let d;
+  try { d = await api("getFund", { fundNumber: n }); }
+  catch (e) { $("drawer").innerHTML = head(f) + '<div class="err">' + esc(e.message || e) + "</div>"; wireHead(f); return; }
+  $("drawer").innerHTML = head(f) + '<div class="db">' + kpis(f) + chartsRow(f, d) + detailRow(f, d) + about(d) + "</div>";
+  wireHead(f);
+}
+function wireHead(f) {
+  $("drawer").querySelector(".x").onclick = closeFund;
+  const b = $("drawer").querySelector(".addc");
+  if (b) b.onclick = () => { toggleCompare(f.num, !SELECTED.includes(f.num)); refreshAddBtn(f); };
+}
+function addBtnHtml(f) {
+  const on = SELECTED.includes(f.num), full = SELECTED.length >= MAX_CMP && !on;
+  return '<button class="addc' + (on ? " on" : "") + '"' + (full ? ' disabled title="You can compare up to ' + MAX_CMP + ' funds"' : "") + ">" + (on ? "✓ In compare" : "+ Compare") + "</button>";
+}
+function refreshAddBtn(f) { const b = $("drawer").querySelector(".addc"); if (b) { b.outerHTML = addBtnHtml(f); wireHead(f); } }
+function head(f) {
+  return '<div class="dh"><button class="x" title="Close">×</button>' + addBtnHtml(f) + '<div class="eyebrow">' + esc(f.manager) + "</div><h2>" + esc(f.name) + " " + statusPill(f.status) + '</h2><div class="sub">' +
+    esc(f.scheme) + " · " + esc(CLASS[f.cls] || f.cls || "") + (f.started ? " · Started " + ddmm(f.started) : "") + " · Figures as at " + ddmm(f.asAt) + "</div></div>";
+}
+function kpis(f) {
+  let sc = ""; for (let i = 1; i <= 7; i++) sc += '<span class="' + (i === f.risk ? "on" : "") + '">' + i + "</span>";
+  return '<div class="card kpis">' +
+    '<div class="kpi"><div class="l">Risk indicator</div><div class="scale">' + sc + '</div><div class="s">1 = lower risk · 7 = higher risk</div></div>' +
+    '<div class="kpi"><div class="l">Total annual fee</div><div class="v">' + (f.fee == null ? "—" : Number(f.fee).toFixed(2) + "%") + '</div><div class="s">≈ $' + (f.fee == null ? "—" : Math.round(f.fee * 100)) + " a year per $10,000</div></div>" +
+    '<div class="kpi"><div class="l">1-yr return (net)</div><div class="v">' + (f.r1 == null ? "—" : Number(f.r1).toFixed(2) + "%") + '</div><div class="s">Market index ' + (f.i1 == null ? "—" : Number(f.i1).toFixed(2) + "%") + diff(f.r1, f.i1) + "</div></div>" +
+    '<div class="kpi"><div class="l">5-yr avg return (net)</div><div class="v">' + (f.r5 == null ? "—" : Number(f.r5).toFixed(2) + "%") + '</div><div class="s">' + (f.r5 == null ? "Fund under 5 years old" : "Market index " + (f.i5 == null ? "—" : Number(f.i5).toFixed(2) + "%") + diff(f.r5, f.i5)) + "</div></div>" +
+    "</div>";
+}
+function chartsRow(f, d) {
+  return '<div class="two"><div class="card sec"><h3>Annual returns, years to 31 March<span class="leg"><span><i style="background:var(--blue)"></i>Fund (net)</span><span><i style="background:var(--index)"></i>Market index</span></span></h3>' + annualChart(d.annual || []) + "</div>" +
+    '<div class="card sec"><h3>Investment mix<span class="leg"><span><i style="background:var(--blue)"></i>Actual</span><span><i style="background:var(--navy);width:3px"></i>Target</span></span></h3>' + mixBars(d.mix || [], f) + "</div></div>";
+}
+function annualChart(a) {
+  a = a.filter(x => x[1] != null || x[2] != null).slice(-10);
+  if (!a.length) return '<div class="empty" style="padding:30px">No annual return history disclosed yet.</div>';
+  const W = 460, H = 210, L = 34, B = 184, T = 10;
+  const vals = a.flatMap(x => [x[1], x[2]]).filter(v => v != null);
+  let max = Math.max(5, ...vals), min = Math.min(0, ...vals);
+  max = Math.ceil(max / 5) * 5; min = Math.floor(min / 5) * 5;
+  const y = v => T + (max - v) / (max - min) * (B - T);
+  let s = "";
+  for (let g = min; g <= max; g += (max - min > 30 ? 10 : 5)) s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="' + (g === 0 ? "#b8c2cc" : "#eef1f4") + '"/><text x="' + (L - 6) + '" y="' + (y(g) + 4) + '" font-size="10" fill="#6b7a90" text-anchor="end">' + g + "%</text>";
+  const bw = (W - L) / a.length, w = Math.min(16, (bw - 10) / 2);
+  a.forEach((x, i) => {
+    const cx = L + i * bw + bw / 2;
+    [[x[1], "#00ABE6", -w - 1], [x[2], "#9aa6b6", 1]].forEach(([v, c, o]) => {
+      if (v == null) return;
+      s += '<rect x="' + (cx + o) + '" y="' + Math.min(y(v), y(0)) + '" width="' + w + '" height="' + Math.max(1, Math.abs(y(v) - y(0))) + '" rx="2" fill="' + c + '"><title>' + (c === "#00ABE6" ? "Fund " : "Index ") + Number(v).toFixed(2) + "%</title></rect>";
+    });
+    s += '<text x="' + cx + '" y="' + (B + 16) + '" font-size="10" fill="#6b7a90" text-anchor="middle">' + String(x[0]).slice(0, 4) + "</text>";
+  });
+  return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Annual returns chart">' + s + "</svg>";
+}
+function mixBars(m, f) {
+  const tnum = x => { const t = parseFloat(String(x == null ? "" : x).replace("%", "")); return isNaN(t) ? null : t; };
+  m = m.filter(x => (x[2] || 0) > 0 || (tnum(x[1]) || 0) > 0 || (x[1] != null && tnum(x[1]) == null));
+  if (!m.length) return '<div class="empty" style="padding:30px">No investment mix disclosed.</div>';
+  const maxv = Math.max(60, ...m.map(x => Math.max(x[2] || 0, tnum(x[1]) || 0)));
+  const scale = v => Math.min(100, (v / maxv) * 100);
+  return m.map(x => {
+    const t = tnum(x[1]);
+    const tTxt = x[1] == null ? "—" : (t == null ? esc(x[1]) : (Math.round(t * 10) / 10) + "%");
+    return '<div class="mixr"><span>' + esc(CLASS[x[0]] || x[0]) + '</span><div class="bar"><b style="width:' + scale(x[2] || 0) + '%"></b>' + (t == null ? "" : '<u style="left:' + scale(t) + '%"></u>') + '</div><span class="n">' + (x[2] == null ? "—" : Number(x[2]).toFixed(1) + "%") + " <em>/ " + tTxt + "</em></span></div>";
+  }).join("") + (f.growth == null ? "" : '<p class="foot" style="margin-top:10px">Growth assets ' + Number(f.growth).toFixed(1) + "% · Income assets " + (100 - f.growth).toFixed(1) + "%</p>");
+}
+function detailRow(f, d) {
+  const top = (d.top || []).slice(0, 10);
+  const tot = top.reduce((a, x) => a + (x[2] || 0), 0);
+  const fee = (l, v) => '<div class="row"><span>' + l + "</span><b>" + v + "</b></div>";
+  const ff = (calc, p) => calc === "percentage" ? (p ? Number(p).toFixed(2) + "%" : "None") : (calc ? "See PDS" : "None");
+  return '<div class="two"><div class="card sec"><h3>Top 10 investments<span class="leg">' + (top.length ? tot.toFixed(1) + "% of fund" : "") + "</span></h3>" +
+    (top.length ? top.map((x, i) => '<div class="t10"><span>' + (i + 1) + "</span><span>" + esc(tc(x[1])) + "</span><span>" + (x[2] == null ? "—" : Number(x[2]).toFixed(1) + "%") + "</span></div>").join("") : '<div class="empty" style="padding:20px">Not disclosed.</div>') +
+    '</div><div class="card sec"><h3>Fees</h3>' +
+    fee("Manager's basic fee", pct(d.managersBasicFee)) + fee("Other management charges", pct(d.otherManagementCharges)) +
+    fee("Performance-based fees", d.hasPerformanceBasedFees ? pct(d.performanceBasedFees) : "None") +
+    fee("Total annual fund charge", pct(f.fee)) +
+    (d.totalOtherChargesAmount ? fee("Other charges", "$" + Number(d.totalOtherChargesAmount).toFixed(2) + " a year") : "") +
+    fee("Contribution fee", ff(d.contributionFeesCalculation, d.contributionFeesPercentage)) + fee("Withdrawal fee", ff(d.withdrawalFeesCalculation, d.withdrawalFeesPercentage)) +
+    '<h3 style="margin-top:16px">Fund details</h3>' +
+    fee("Fund size", money(f.fundSize)) + fee("Investors", num(f.inv)) + fee("Return since start (net)", pctC(f.rs)) + fee("Fund number", esc(f.num)) +
+    "</div></div>";
+}
+function about(d) {
+  const link = d.frontEndURL ? '<a class="btn" href="' + esc(d.frontEndURL) + '" target="_blank" rel="noopener">View on Disclose Register ↗</a>' : "";
+  return '<div class="card sec"><h3>About this fund</h3><div class="desc">' + esc(String(d.fundDescription || "No description disclosed.").replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim()) + "</div>" +
+    (d.marketIndexDescription ? '<p class="foot"><b>Market index:</b> ' + esc(d.marketIndexDescription) + "</p>" : "") +
+    '<div class="links" style="margin-top:12px">' + link + "</div>" +
+    '<p class="foot">Figures as disclosed by the fund manager. Past performance is not a reliable guide to future returns. Adviser CRM does not provide financial advice.</p></div>';
+}
+
+/* ---------- compare (2–3 funds side by side) ----------
+   Deliberately neutral: no "best" highlighting, no ranking, no winner colours.
+   Each fund gets a series colour only so the chart and columns can be matched up. */
+const CMP_CACHE = {};
+let toastTimer = null;
+function toast(msg) {
+  $("toast").textContent = msg; $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.add("hidden"), 2800);
+}
+function toggleCompare(n, on) {
+  const has = SELECTED.includes(n);
+  if (on && !has) {
+    if (SELECTED.length >= MAX_CMP) { toast("You can compare up to " + MAX_CMP + " funds. Remove one first."); render(); return false; }
+    SELECTED.push(n);
+  } else if (!on && has) SELECTED = SELECTED.filter(x => x !== n);
+  render(); updateBar();
+  return true;
+}
+const fundBy = n => FUNDS.find(x => x.num === n);
+const colourOf = n => CMP_COLOURS[Math.max(0, SELECTED.indexOf(n))];
+/* Short label; adds the provider when two selected funds share a name (e.g. two "Growth Fund"s). */
+function cmpLabel(f) {
+  const dup = SELECTED.some(n => n !== f.num && (fundBy(n) || {}).name === f.name);
+  const prov = String(f.scheme || f.manager || "").replace(/\s*KiwiSaver\b.*$/i, "").trim();
+  return dup && prov ? prov + " " + f.name : f.name;
+}
+function updateBar() {
+  const bar = $("cbar"), show = SELECTED.length > 0 && !CMP_OPEN && !$("app").classList.contains("hidden") && $("drawer").classList.contains("hidden");
+  bar.classList.toggle("hidden", !show);
+  document.querySelector(".wrap").classList.toggle("has-cbar", show);
+  if (!show) return;
+  bar.innerHTML = '<span class="lbl">Compare ' + SELECTED.length + " of " + MAX_CMP + '</span><div class="chips">' +
+    SELECTED.map(n => { const f = fundBy(n) || { name: n }; return '<span class="chip" title="' + esc(f.name + (f.scheme ? " – " + f.scheme : "")) + '"><i style="background:' + colourOf(n) + '"></i><span>' + esc(f.num ? cmpLabel(f) : f.name) + '</span><button data-n="' + esc(n) + '" title="Remove">×</button></span>'; }).join("") +
+    '</div><button class="btn pri" id="cmpGo"' + (SELECTED.length < 2 ? " disabled" : "") + ">" + (SELECTED.length < 2 ? "Tick another fund" : "Compare " + SELECTED.length + " funds") + '</button><button class="lnk" id="cmpClear">Clear</button>';
+  bar.querySelectorAll(".chip button").forEach(b => b.onclick = () => toggleCompare(b.dataset.n, false));
+  $("cmpGo").onclick = openCompare;
+  $("cmpClear").onclick = () => { SELECTED = []; render(); updateBar(); };
+}
+
+async function openCompare() {
+  if (SELECTED.length < 2) return;
+  CMP_OPEN = true; updateBar();
+  const dr = $("drawer");
+  dr.classList.add("wide"); dr.classList.remove("hidden"); $("shade").classList.remove("hidden"); dr.scrollTop = 0;
+  dr.innerHTML = cmpHead() + '<div class="state"><div class="spin"></div>Loading fund details…</div>';
+  dr.querySelector(".x").onclick = closeFund;
+  try {
+    const need = SELECTED.filter(n => !CMP_CACHE[n]);
+    if (need.length) {
+      let got = null;
+      if (need.length > 1) {
+        try { const r = await api("compareFunds", { fundNumber: need.join(",") }); got = r && r.funds; }
+        catch (e) { got = null; }   // older Catalyst function without compareFunds – fall back below
+      }
+      if (!got || !got.length) got = await Promise.all(need.map(async n => Object.assign({ fundNumber: n }, await api("getFund", { fundNumber: n }))));
+      got.forEach(d => { if (d && d.fundNumber) CMP_CACHE[d.fundNumber] = d; });
+    }
+    renderCompare();
+  } catch (e) {
+    dr.innerHTML = cmpHead() + '<div class="err">' + esc(e.message || e) + "</div>";
+    dr.querySelector(".x").onclick = closeFund;
+  }
+}
+function cmpHead() {
+  return '<div class="dh"><button class="x" title="Close">×</button><div class="eyebrow">Adviser CRM · Fund comparison</div><h2>Comparing ' + SELECTED.length + ' funds</h2>' +
+    '<div class="sub">Figures as disclosed by each fund manager on the Disclose Register. This is a side-by-side view, not a recommendation.</div></div>';
+}
+
+function renderCompare() {
+  const dr = $("drawer");
+  const L = SELECTED.map(n => ({ f: fundBy(n), d: CMP_CACHE[n] || {}, c: colourOf(n) })).filter(x => x.f);
+  if (L.length < 2) { closeFund(); return; }
+  const cols = "grid-template-columns:minmax(150px,190px) repeat(" + L.length + ",minmax(190px,1fr))";
+  const grid = inner => '<div class="cg" style="' + cols + '">' + inner + "</div>";
+  const sh = t => '<div class="sh">' + t + "</div>";
+  const row = (label, fn, sub) => '<div class="lab">' + label + (sub ? '<span class="sub2">' + sub + "</span>" : "") + "</div>" + L.map((x, i) => "<div>" + fn(x, i) + "</div>").join("");
+  const dash = '<span class="dim">—</span>';
+
+  // header
+  let h = grid('<div class="lab"></div>' + L.map(x =>
+    '<div class="fh" style="--c:' + x.c + '"><div class="nm">' + esc(x.f.name) + "</div>" +
+    '<div class="meta">' + esc(x.f.scheme) + "<br>" + esc(x.f.manager) + "<br>" + statusPill(x.f.status) + " · as at " + ddmm(x.f.asAt) + "</div>" +
+    '<button class="rm" data-n="' + esc(x.f.num) + '">Remove</button></div>').join(""));
+
+  const dates = [...new Set(L.map(x => x.f.asAt).filter(Boolean))];
+  const note = dates.length > 1 ? '<div class="note">These funds report figures at different dates (' + dates.map(ddmm).join(", ") + "). Compare with that in mind.</div>" : "";
+
+  // overview
+  const scale = r => { let s = ""; for (let i = 1; i <= 7; i++) s += '<span class="' + (i === r ? "on" : "") + '">' + i + "</span>"; return r ? '<div class="mini">' + s + "</div>" : dash; };
+  const ov = grid(sh("Overview") +
+    row("Risk indicator", x => scale(x.f.risk), "1 lower · 7 higher") +
+    row("Fund type", x => esc(CLASS[x.f.cls] || x.f.cls || "—")) +
+    row("Growth / income assets", x => x.f.growth == null ? dash : Number(x.f.growth).toFixed(1) + "% / " + (100 - x.f.growth).toFixed(1) + "%") +
+    row("Fund size", x => money(x.f.fundSize)) +
+    row("Investors", x => num(x.f.inv)) +
+    row("Fund started", x => ddmm(x.f.started)) +
+    row("Fund number", x => esc(x.f.num)));
+
+  // fees
+  const ff = (calc, p) => calc === "percentage" ? (p ? Number(p).toFixed(2) + "%" : "None") : (calc ? "See PDS" : "None");
+  const fees = grid(sh("Fees") +
+    row("Total annual fund charge", x => "<b>" + pct(x.f.fee) + "</b>") +
+    row("Manager's basic fee", x => pct(x.d.managersBasicFee)) +
+    row("Other management charges", x => pct(x.d.otherManagementCharges)) +
+    row("Performance-based fees", x => x.d.hasPerformanceBasedFees ? pct(x.d.performanceBasedFees) : "None") +
+    row("Other charges", x => x.d.totalOtherChargesAmount ? "$" + Number(x.d.totalOtherChargesAmount).toFixed(2) + " a year" : "None") +
+    row("Contribution fee", x => ff(x.d.contributionFeesCalculation, x.d.contributionFeesPercentage)) +
+    row("Withdrawal fee", x => ff(x.d.withdrawalFeesCalculation, x.d.withdrawalFeesPercentage)) +
+    '<div class="lab">Estimated annual cost<span class="sub2"><span class="balbox">on a balance of<br>$ <input type="text" inputmode="numeric" id="cmpBal" value="' + CMP_BAL.toLocaleString("en-NZ") + '"></span></span></div>' +
+    L.map((x, i) => '<div id="cost' + i + '"></div>').join(""));
+
+  // returns
+  const vs = (v, ix) => v == null ? "" : "Market index " + (ix == null ? "—" : Number(ix).toFixed(2) + "%");
+  const rets = grid(sh("Returns <span class=\"dim\" style=\"font-weight:400;font-family:Poppins,Arial,sans-serif;font-size:11.5px\">after fees and tax</span>") +
+    row("1-year return", x => pctC(x.f.r1) + '<span class="sub2">' + vs(x.f.r1, x.f.i1) + "</span>") +
+    row("5-year average", x => (x.f.r5 == null ? '<span class="dim">Under 5 years</span>' : pctC(x.f.r5)) + '<span class="sub2">' + vs(x.f.r5, x.f.i5) + "</span>") +
+    row("Since fund started", x => pctC(x.f.rs)));
+
+  // annual returns chart + figures
+  const years = [...new Set(L.flatMap(x => (x.d.annual || []).filter(a => a[1] != null).map(a => String(a[0]).slice(0, 4))))].sort().slice(-10);
+  const yv = (x, y) => { const a = (x.d.annual || []).find(r => String(r[0]).slice(0, 4) === y); return a && a[1] != null ? Number(a[1]) : null; };
+  const legend = '<span class="leg">' + L.map(x => '<span><i style="background:' + x.c + '"></i>' + esc((l => l.length > 30 ? l.slice(0, 29) + "…" : l)(cmpLabel(x.f))) + "</span>").join("") + "</span>";
+  const ann = '<div class="sec"><h3>Annual returns, years to 31 March' + legend + "</h3>" + cmpChart(L, years, yv) + "</div>" +
+    (years.length ? grid(years.slice().reverse().map(y => row("Year to 31/03/" + y, x => pctC(yv(x, y)))).join("")) : "");
+
+  // investment mix
+  const ORDER = ["cashAndCashEquivalents", "newZealandFixedInterest", "internationalFixedInterest", "australasianEquities", "internationalEquities", "listedProperty", "unlistedProperty", "commodities", "other", "unknown"];
+  const mixOf = (x, t) => { const m = (x.d.mix || []).find(r => r[0] === t); return m ? m : null; };
+  const types = ORDER.concat([...new Set(L.flatMap(x => (x.d.mix || []).map(r => r[0])))].filter(t => !ORDER.includes(t)))
+    .filter(t => L.some(x => { const m = mixOf(x, t); return m && ((m[2] || 0) > 0 || (parseFloat(m[1]) || 0) > 0); }));
+  const mixCell = (x, t) => {
+    const m = mixOf(x, t); if (!m || m[2] == null) return dash;
+    const tg = m[1] == null ? "" : (isNaN(parseFloat(m[1])) ? esc(m[1]) : (Math.round(parseFloat(m[1]) * 10) / 10) + "%");
+    return '<div class="mb" style="--c:' + x.c + '"><div class="bar"><b style="width:' + Math.min(100, m[2]) + '%"></b></div><span>' + Number(m[2]).toFixed(1) + "%" + (tg ? ' <span class="dim">/ ' + tg + "</span>" : "") + "</span></div>";
+  };
+  const mix = grid(sh('Investment mix <span class="dim" style="font-weight:400;font-family:Poppins,Arial,sans-serif;font-size:11.5px">actual / target</span>') +
+    (types.length ? types.map(t => row(esc(CLASS[t] || t), x => mixCell(x, t))).join("") : row("Not disclosed", () => dash)));
+
+  // top 10 with holdings in common
+  const norm = s => String(s || "").toLowerCase().replace(/\b(inc|corp|corporation|co|ltd|limited|plc|the|class [a-z]|ordinary shares?|shares?)\b/g, "").replace(/[^a-z0-9]/g, "");
+  const sets = L.map(x => new Set((x.d.top || []).slice(0, 10).map(t => norm(t[1])).filter(Boolean)));
+  const common = (i, k) => k && sets.some((s, j) => j !== i && s.has(k));
+  const anyCommon = L.some((x, i) => (x.d.top || []).slice(0, 10).some(t => common(i, norm(t[1]))));
+  const top = grid(sh("Top 10 investments" + (anyCommon ? '<span class="leg" style="margin-left:12px"><span><b style="color:var(--blue)">●</b> also in another compared fund\'s top 10</span></span>' : "")) +
+    '<div class="lab">Share of fund</div>' + L.map(x => { const t = (x.d.top || []).slice(0, 10); return "<div>" + (t.length ? t.reduce((a, r) => a + (r[2] || 0), 0).toFixed(1) + "% in top 10" : dash) + "</div>"; }).join("") +
+    '<div class="lab">Holdings</div>' + L.map((x, i) => { const t = (x.d.top || []).slice(0, 10);
+      return "<div>" + (t.length ? t.map((r, k) => '<div class="t10c' + (common(i, norm(r[1])) ? " common" : "") + '"><span>' + (k + 1) + "</span><span>" + esc(tc(r[1])) + "</span><span>" + (r[2] == null ? "—" : Number(r[2]).toFixed(1) + "%") + "</span></div>").join("") : '<span class="dim">Not disclosed</span>') + "</div>"; }).join(""));
+
+  // links
+  const links = grid(sh("More information") + row("Disclose Register", x => x.d.frontEndURL ? '<a href="' + esc(x.d.frontEndURL) + '" target="_blank" rel="noopener">View fund ↗</a>' : dash));
+
+  dr.innerHTML = cmpHead() + '<div class="cmp"><div class="cmp-actions"><button class="btn" id="cmpPrint">Print / save as PDF</button><button class="btn" id="cmpBack">Back to list</button></div>' +
+    note + '<div class="card">' + h + "</div>" + '<div class="card">' + ov + "</div>" + '<div class="card">' + fees + "</div>" + '<div class="card">' + rets + "</div>" +
+    '<div class="card">' + ann + "</div>" + '<div class="card">' + mix + "</div>" + '<div class="card">' + top + "</div>" + '<div class="card">' + links + "</div>" +
+    '<p class="foot">Source: Disclose Register (Companies Office). Figures are as disclosed by each fund manager as at the reporting date shown for each fund and may not reflect the latest position. Returns are after fees and tax unless stated. Estimated annual cost = total annual fund charge × balance + other charges; it excludes contribution, withdrawal and individual action fees. Past performance is not a reliable guide to future returns. This comparison is fund information only. Adviser CRM does not provide financial advice and does not recommend any fund.</p></div>';
+
+  dr.querySelector(".x").onclick = closeFund;
+  $("cmpBack").onclick = closeFund;
+  $("cmpPrint").onclick = () => window.print();
+  dr.querySelectorAll(".fh .rm").forEach(b => b.onclick = () => {
+    SELECTED = SELECTED.filter(x => x !== b.dataset.n); render();
+    if (SELECTED.length < 2) { closeFund(); toast("Tick another fund to compare again."); } else { dr.querySelector("h2").textContent = "Comparing " + SELECTED.length + " funds"; renderCompare(); }
+  });
+  const bal = $("cmpBal");
+  const costs = () => {
+    L.forEach((x, i) => {
+      const el = $("cost" + i); if (!el) return;
+      if (x.f.fee == null) { el.innerHTML = dash; return; }
+      const a = x.f.fee / 100 * CMP_BAL, o = Number(x.d.totalOtherChargesAmount || 0);
+      el.innerHTML = "<b>≈ $" + Math.round(a + o).toLocaleString("en-NZ") + " a year</b>" + (o ? '<span class="sub2">$' + Math.round(a).toLocaleString("en-NZ") + " fund charge + $" + o.toFixed(2) + " other charges</span>" : "");
+    });
+  };
+  bal.oninput = () => { const v = Number(bal.value.replace(/[^0-9.]/g, "")); CMP_BAL = isFinite(v) ? v : 0; costs(); };
+  bal.onblur = () => { bal.value = CMP_BAL.toLocaleString("en-NZ"); };
+  costs();
+}
+function cmpChart(L, years, yv) {
+  if (!years.length) return '<div class="empty" style="padding:30px">No annual return history disclosed yet.</div>';
+  const W = 900, H = 230, Lm = 40, B = 200, T = 12;
+  const vals = L.flatMap(x => years.map(y => yv(x, y))).filter(v => v != null);
+  let max = Math.max(5, ...vals), min = Math.min(0, ...vals);
+  max = Math.ceil(max / 5) * 5; min = Math.floor(min / 5) * 5;
+  const y = v => T + (max - v) / (max - min) * (B - T);
+  let s = "";
+  for (let g = min; g <= max; g += (max - min > 30 ? 10 : 5)) s += '<line x1="' + Lm + '" x2="' + W + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="' + (g === 0 ? "#b8c2cc" : "#eef1f4") + '"/><text x="' + (Lm - 6) + '" y="' + (y(g) + 4) + '" font-size="11" fill="#6b7a90" text-anchor="end">' + g + "%</text>";
+  const bw = (W - Lm) / years.length, w = Math.min(22, (bw - 14) / L.length);
+  years.forEach((yr, i) => {
+    const x0 = Lm + i * bw + (bw - w * L.length) / 2;
+    L.forEach((x, k) => {
+      const v = yv(x, yr); if (v == null) return;
+      s += '<rect x="' + (x0 + k * w) + '" y="' + Math.min(y(v), y(0)) + '" width="' + (w - 2) + '" height="' + Math.max(1, Math.abs(y(v) - y(0))) + '" rx="2" fill="' + x.c + '"><title>' + esc(cmpLabel(x.f)) + " – year to 31/03/" + yr + ": " + v.toFixed(2) + "%</title></rect>";
+    });
+    s += '<text x="' + (Lm + i * bw + bw / 2) + '" y="' + (B + 18) + '" font-size="11" fill="#6b7a90" text-anchor="middle">' + yr + "</text>";
+  });
+  return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Annual returns of the compared funds">' + s + "</svg>";
+}
+
+/* ---------- bootstrap ---------- */
+function startDemo() {
+  MODE = "demo";
+  const s = document.createElement("script");
+  s.src = "demo-data.js";
+  s.onload = start;
+  s.onerror = () => showError("Preview mode: demo-data.js was not found next to widget.html.");
+  document.head.appendChild(s);
+}
+if (window.ZOHO && ZOHO.embeddedApp) {
+  let started = false;
+  ZOHO.embeddedApp.on("PageLoad", () => { if (!started) { started = true; start(); } });
+  ZOHO.embeddedApp.init();
+  setTimeout(() => { if (!started && window.parent === window) { started = true; startDemo(); } }, 1200);
+} else {
+  startDemo();
+}
+</script>
+</body>
+</html>
